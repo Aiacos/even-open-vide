@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+No breaking changes.
+
+### Added
+
+- on-device voice input using the browser/webview built-in Web Speech API (`native` STT provider) — works with **no API key** and is now the default speech-to-text engine
+- STT engine selector on the glasses settings screen
+
+### Changed
+
+- cloud STT providers (Soniox / Whisper / Deepgram) are now optional; they are used only when you paste an API key, or as an automatic fallback when the native engine is unavailable in the current runtime
+- the web Settings screen hides the API-key field when the built-in engine is selected
+
+### Notes
+
+- the built-in engine relies on the runtime's speech support; some webviews (e.g. the Flutter-based Even app webview) may not expose it, in which case voice falls back to a configured cloud provider
+- there are no daemon or bridge protocol changes in this release
+
 ## 0.1.7
 
 Released: 2026-04-03

@@ -163,8 +163,9 @@ export function SettingsRoute() {
           </SettingRow>
           <SettingRow label="STT Engine" description="Speech-to-text provider for voice input">
             <Select
-              value={settings?.sttProvider ?? 'soniox'}
+              value={settings?.sttProvider ?? 'native'}
               options={[
+                { value: 'native', label: 'Built-in (no key)' },
                 { value: 'soniox', label: 'Soniox' },
                 { value: 'whisper-api', label: 'Whisper API' },
                 { value: 'deepgram', label: 'Deepgram' },
@@ -172,37 +173,45 @@ export function SettingsRoute() {
               onValueChange={(v) => {
                 updateSetting.mutate({ key: 'sttProvider', value: v });
                 const keyMap: Record<string, string> = {
+                  native: '',
                   soniox: settings?.sttApiKeySoniox ?? '',
                   'whisper-api': settings?.sttApiKeyWhisper ?? '',
                   deepgram: settings?.sttApiKeyDeepgram ?? '',
                 };
                 updateSetting.mutate({ key: 'sttApiKey', value: keyMap[v] ?? '' });
               }}
-              className="w-[130px]"
+              className="w-[150px]"
             />
           </SettingRow>
-          <div className="py-3">
-            <span className="text-[11px] tracking-[-0.11px] text-text-dim font-normal">
-              {settings?.sttProvider === 'whisper-api' ? 'OpenAI API Key' : settings?.sttProvider === 'deepgram' ? 'Deepgram API Key' : 'Soniox API Key'}
-            </span>
-            <Input
-              type="password"
-              value={settings?.sttProvider === 'whisper-api' ? (settings?.sttApiKeyWhisper ?? '') : settings?.sttProvider === 'deepgram' ? (settings?.sttApiKeyDeepgram ?? '') : (settings?.sttApiKeySoniox ?? '')}
-              onChange={(e) => {
-                const v = e.target.value;
-                const providerKeyMap: Record<string, keyof import('../types').WebSettings> = {
-                  soniox: 'sttApiKeySoniox',
-                  'whisper-api': 'sttApiKeyWhisper',
-                  deepgram: 'sttApiKeyDeepgram',
-                };
-                const key = providerKeyMap[settings?.sttProvider ?? 'soniox'] ?? 'sttApiKeySoniox';
-                updateSetting.mutate({ key, value: v });
-                updateSetting.mutate({ key: 'sttApiKey', value: v });
-              }}
-              placeholder={`Enter ${settings?.sttProvider === 'whisper-api' ? 'OpenAI' : settings?.sttProvider === 'deepgram' ? 'Deepgram' : 'Soniox'} API key`}
-              className="mt-1"
-            />
-          </div>
+          {settings?.sttProvider === 'native' ? (
+            <p className="text-[11px] tracking-[-0.11px] text-text-dim py-3">
+              Uses the device's built-in speech recognition — no API key required.
+              Falls back to a cloud provider only if you configure one below.
+            </p>
+          ) : (
+            <div className="py-3">
+              <span className="text-[11px] tracking-[-0.11px] text-text-dim font-normal">
+                {settings?.sttProvider === 'whisper-api' ? 'OpenAI API Key' : settings?.sttProvider === 'deepgram' ? 'Deepgram API Key' : 'Soniox API Key'}
+              </span>
+              <Input
+                type="password"
+                value={settings?.sttProvider === 'whisper-api' ? (settings?.sttApiKeyWhisper ?? '') : settings?.sttProvider === 'deepgram' ? (settings?.sttApiKeyDeepgram ?? '') : (settings?.sttApiKeySoniox ?? '')}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  const providerKeyMap: Record<string, keyof import('../types').WebSettings> = {
+                    soniox: 'sttApiKeySoniox',
+                    'whisper-api': 'sttApiKeyWhisper',
+                    deepgram: 'sttApiKeyDeepgram',
+                  };
+                  const key = providerKeyMap[settings?.sttProvider ?? 'soniox'] ?? 'sttApiKeySoniox';
+                  updateSetting.mutate({ key, value: v });
+                  updateSetting.mutate({ key: 'sttApiKey', value: v });
+                }}
+                placeholder={`Enter ${settings?.sttProvider === 'whisper-api' ? 'OpenAI' : settings?.sttProvider === 'deepgram' ? 'Deepgram' : 'Soniox'} API key`}
+                className="mt-1"
+              />
+            </div>
+          )}
 
         </Card>
 

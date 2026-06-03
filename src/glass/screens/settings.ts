@@ -14,6 +14,13 @@ const VOICE_LANGUAGE_LABELS = Object.fromEntries(
   VOICE_LANGUAGE_OPTIONS.map((entry) => [entry.value, entry.label]),
 );
 const POLL_VALUES = [1000, 2500, 5000, 10000];
+const STT_PROVIDERS = ['native', 'soniox', 'whisper-api', 'deepgram'];
+const STT_PROVIDER_LABELS: Record<string, string> = {
+  native: 'Built-in',
+  soniox: 'Soniox',
+  'whisper-api': 'Whisper',
+  deepgram: 'Deepgram',
+};
 const EDIT_MODE_BASE = 100;
 
 type SettingsItem = { label: string; value: string; key: string; editable?: boolean };
@@ -24,6 +31,7 @@ function getSettingsItems(snap: OpenVideSnapshot): SettingsItem[] {
   return [
     { label: t('settings.language', lang), value: getLanguageName(lang), key: 'language', editable: true },
     { label: t('settings.voice', lang), value: VOICE_LANGUAGE_LABELS[s.voiceLang] ?? s.voiceLang, key: 'voiceLang', editable: true },
+    { label: 'STT', value: STT_PROVIDER_LABELS[s.sttProvider] ?? s.sttProvider, key: 'sttProvider', editable: true },
     { label: t('settings.toolDetails', lang), value: s.showToolDetails ? t('settings.on', lang) : t('settings.off', lang), key: 'showToolDetails', editable: true },
     { label: t('settings.poll', lang), value: `${s.pollInterval / 1000}s`, key: 'pollInterval', editable: true },
     { label: t('settings.hiddenFiles', lang), value: s.showHiddenFiles ? t('settings.show', lang) : t('settings.hide', lang), key: 'showHiddenFiles', editable: true },
@@ -63,6 +71,12 @@ function cycleSettingValue(settings: any, key: string, direction: 'up' | 'down')
       const idx = VOICE_LANGS.indexOf(s.voiceLang);
       const next = ((idx >= 0 ? idx : 0) + delta + VOICE_LANGS.length) % VOICE_LANGS.length;
       s.voiceLang = VOICE_LANGS[next];
+      break;
+    }
+    case 'sttProvider': {
+      const idx = STT_PROVIDERS.indexOf(s.sttProvider);
+      const next = ((idx >= 0 ? idx : 0) + delta + STT_PROVIDERS.length) % STT_PROVIDERS.length;
+      s.sttProvider = STT_PROVIDERS[next];
       break;
     }
     case 'showToolDetails':

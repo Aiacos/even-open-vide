@@ -21,20 +21,20 @@ export const defaultSettings: WebSettings = {
   showToolDetails: true,
   pollInterval: 2500,
   showHiddenFiles: false,
-  sttProvider: 'soniox',
+  sttProvider: 'native',
   sttApiKey: '',
   sttApiKeySoniox: '',
   sttApiKeyWhisper: '',
   sttApiKeyDeepgram: '',
 };
 
-const VALID_STT_PROVIDERS: WebSettings['sttProvider'][] = ['soniox', 'whisper-api', 'deepgram'];
+const VALID_STT_PROVIDERS: WebSettings['sttProvider'][] = ['native', 'soniox', 'whisper-api', 'deepgram'];
 
 function normalizeSttProvider(provider?: string | null): WebSettings['sttProvider'] {
   if (provider && VALID_STT_PROVIDERS.includes(provider as WebSettings['sttProvider'])) {
     return provider as WebSettings['sttProvider'];
   }
-  return 'soniox';
+  return 'native';
 }
 
 export function normalizeSettings(settings?: Partial<WebSettings> | null): WebSettings {

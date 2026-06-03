@@ -25,7 +25,8 @@ If you are publishing or deploying this client, read the main OpenVide README fi
 - glasses-specific navigation and compact rendering
 - Even AI bridge configuration UI
 - direct bridge host management
-- browser-side secure persistence for bridge tokens and STT API keys
+- on-device voice input by default (browser/webview Web Speech API, no API key)
+- browser-side secure persistence for bridge tokens and optional STT API keys
 - automatic bridge session rotation for webview and glasses clients
 
 ## Production Architecture
@@ -135,7 +136,31 @@ Notes:
 - the bridge decides routing; the request body `model` is not the source of truth here
 - if you want to hard-force a tool, use the tool-specific endpoint path
 
-## Security Notes
+## Voice Input
+
+Voice input works out of the box with **no API keys**.
+
+The default STT engine is `Built-in (no key)`, which uses the browser/webview's
+own speech recognition (the Web Speech API, `SpeechRecognition` /
+`webkitSpeechRecognition`). Transcription runs on the device's speech engine, so
+you don't need to sign up for Whisper, Soniox, or Deepgram to dictate prompts.
+
+Cloud providers remain available for anyone who wants them:
+
+- `Soniox`, `Whisper API`, and `Deepgram` are selectable in Settings → STT Engine
+- they are used only when you paste an API key
+- they also act as an automatic fallback if the built-in engine is configured but
+  not available in the current runtime (and a cloud key is present)
+
+Notes and caveats:
+
+- the built-in engine requires a secure context (HTTPS or `localhost`); over a
+  plain-HTTP LAN address browsers disable speech recognition and the microphone
+- the Even phone app renders this client inside a Flutter WebView, which may not
+  expose the Web Speech API; on hardware where it is missing, configure a cloud
+  provider key as a fallback
+- the glasses settings screen exposes the STT engine selector so you can switch
+  providers on-device; the default `Built-in` engine needs no key to be entered
 
 ### Browser-side storage
 

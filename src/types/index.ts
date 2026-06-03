@@ -75,7 +75,7 @@ export interface WebSettings {
   showToolDetails: boolean;
   pollInterval: number;
   showHiddenFiles: boolean;
-  sttProvider: 'soniox' | 'whisper-api' | 'deepgram';
+  sttProvider: 'native' | 'soniox' | 'whisper-api' | 'deepgram';
   sttApiKey: string;
   sttApiKeySoniox: string;
   sttApiKeyWhisper: string;
